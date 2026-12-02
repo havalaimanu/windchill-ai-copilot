@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windchill AI Copilot</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>Windchill AI</h2>
+
+        <button class="sidebar-button" onclick="newChat()">
+            + New Chat
+        </button>
+
+        <button class="sidebar-button" onclick="showDocuments()">
+            📁 Documents
+        </button>
+
+        <h4>RECENT CHATS</h4>
+        <div id="recentChats">
+            <!-- Recent conversations will appear here later -->
+        </div>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+        <header>
+            <h2>Windchill AI Copilot</h2>
+            <p>Ask questions about your product documents and engineering data.</p>
+        </header>
+
+        <!-- Chat view -->
+        <section id="chatView">
+
+            <div class="chat-box" id="chatBox">
+                <div class="message ai-message">
+                    <div class="message-content">
+                        Hello! I am your Windchill AI Copilot.
+                        Ask me anything about your uploaded documents.
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <textarea id="question"
+                          rows="2"
+                          placeholder="Ask your question..."></textarea>
+
+                <button id="sendButton" onclick="askAI()">Send</button>
+            </div>
+
+        </section>
+
+        <!-- Documents view -->
+        <section id="documentsView" class="hidden">
+
+            <h2>Documents</h2>
+
+            <p>Upload engineering PDF documents to your knowledge base.</p>
+
+            <div class="upload-box">
+
+                <h3>Upload PDF Document</h3>
+
+                <input type="file"
+                       id="pdfFile"
+                       accept=".pdf,application/pdf">
+
+                <button id="uploadButton" onclick="uploadDocument()">
+                    Upload PDF
+                </button>
+
+                <div id="uploadStatus"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="/js/chat.js"></script>
+
+</body>
+</html>
