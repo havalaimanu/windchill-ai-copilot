@@ -1,9 +1,11 @@
+
 name: SonarQube Analysis
 
 on:
   push:
     branches:
       - main
+
   pull_request:
     types: [opened, synchronize, reopened]
 
@@ -23,7 +25,6 @@ jobs:
           POSTGRES_DB: windchill_copilot
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD }}
-		  
         ports:
           - 5432:5432
         options: >-
