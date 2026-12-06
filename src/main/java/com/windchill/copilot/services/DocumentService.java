@@ -5,7 +5,9 @@ import java.io.IOException;
 import java.util.List;
 
 import org.springframework.ai.document.Document;
+import org.springframework.ai.reader.ExtractedTextFormatter;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
+import org.springframework.ai.reader.pdf.config.PdfDocumentReaderConfig;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -23,29 +25,54 @@ public class DocumentService {
     }
 
 
-    public List<Document> extractPdf(MultipartFile file)
-    		throws IOException {
+    // Extract text from PDF
+    public List<Document> extractPdf(MultipartFile file) throws IOException {
 
-    	ByteArrayResource resource =
-            new ByteArrayResource(file.getBytes()) {
+    	ByteArrayResource resource = new ByteArrayResource(file.getBytes()) {
+                @Override
+                public String getFilename() {
+                    return file.getOriginalFilename();
+                }
+            };
 
-    		@Override
-    		public String getFilename() {
-    			return file.getOriginalFilename();
-    		}
-    	};
+            //PagePdfDocumentReader is a Spring AI class that reads PDF files.
+            //pdfReader is the object used to read the PDF.
+            PagePdfDocumentReader pdfReader =
+                    new PagePdfDocumentReader(
+                            resource,   //resource contains the uploaded PDF file.
+                            PdfDocumentReaderConfig.builder()  //PdfDocumentReaderConfig allows us to customize PDF reading behavior.
+                                    .withPageTopMargin(0)
+                                    .withPageBottomMargin(0)
+                                    .withPageExtractedTextFormatter(
+                                            ExtractedTextFormatter.builder()
+                                                    .withNumberOfTopTextLinesToDelete(0)
+                                                    .withNumberOfBottomTextLinesToDelete(0)
+                                                    .build()  //creates the text formatter configuration.
+                                    )
+                                    .withPagesPerDocument(1)
+                                    .build()  //creates the complete PDF reader configuration.
+                    );
+            // Extract PDF pages
+            List<Document> pages = pdfReader.read();
 
-    	PagePdfDocumentReader pdfReader =
-    			new PagePdfDocumentReader(resource);
+            System.out.println("Extracted documents: " + pages.size());
 
-    	// Extract PDF pages
-    	List<Document> pages = pdfReader.read();
+    // Check whether any pages were extracted
+    if (pages == null || pages.isEmpty()) {
+        throw new IllegalArgumentException(
+                "No readable content found in PDF: "
+                        + file.getOriginalFilename()
+        );
+    }
 
-    	// Print metadata of the first page
-    	System.out.println(pages.get(0).getMetadata());
+    // Print metadata of the first page
+    System.out.println("Total extracted pages: " + pages.size());
+    System.out.println("First page metadata: "
+            + pages.get(0).getMetadata());
 
-    	return pages;
+    return pages;
 }
+
 
 
     // Extract, split, and store PDF content in pgvector
@@ -55,7 +82,7 @@ public class DocumentService {
         List<Document> documents = extractPdf(file);
         
         
-     // Add the PDF filename to each document's metadata
+        // Add the PDF filename to each document's metadata
         for (Document document : documents) {
 
             document.getMetadata().put(
@@ -72,8 +99,8 @@ public class DocumentService {
         // Step 2: Split text into smaller chunks
         //token-based chunking
         TokenTextSplitter splitter =
-                TokenTextSplitter.builder()
-                        .withChunkSize(800)
+                TokenTextSplitter.builder()  //Splits PDF text into chunks.
+                        .withChunkSize(400)
                         .build();
 
         List<Document> chunks = splitter.apply(documents);
@@ -91,6 +118,7 @@ public class DocumentService {
         return chunks.size();
     }
     
+    // Search for relevant document chunks
     public List<Document> searchDocuments(String question) {
 
         SearchRequest request = SearchRequest.builder()
